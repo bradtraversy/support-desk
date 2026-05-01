@@ -16,14 +16,28 @@ const createTicket = async (ticketData, token) => {
 }
 
 // Get user tickets
-const getTickets = async (token) => {
+const getTickets = async (token, status) => {
+  const config = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    params: status ? { status } : {},
+  }
+
+  const response = await axios.get(API_URL, config)
+
+  return response.data
+}
+
+// Get user ticket stats
+const getTicketStats = async (token) => {
   const config = {
     headers: {
       Authorization: `Bearer ${token}`,
     },
   }
 
-  const response = await axios.get(API_URL, config)
+  const response = await axios.get(API_URL + 'stats', config)
 
   return response.data
 }
@@ -61,6 +75,7 @@ const closeTicket = async (ticketId, token) => {
 const ticketService = {
   createTicket,
   getTickets,
+  getTicketStats,
   getTicket,
   closeTicket,
 }

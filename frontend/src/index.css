@@ -226,6 +226,42 @@ h3 {
   font-weight: 700;
 }
 
+.ticket-stats {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 10px 20px;
+  border: 2px solid #000;
+  border-radius: 5px;
+  background: #fff;
+  color: #000;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  background: #f4f4f4;
+}
+
+.filter-btn.active {
+  background: #000;
+  color: #fff;
+}
+
+.no-tickets {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+  font-size: 1.1rem;
+}
+
 .status {
   background-color: #333;
   color: #fff;
