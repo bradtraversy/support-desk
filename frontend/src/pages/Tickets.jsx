@@ -1,32 +1,57 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import { getTickets } from '../features/tickets/ticketSlice'
+import { getTickets, getTicketStats } from '../features/tickets/ticketSlice'
 import Spinner from '../components/Spinner'
 import BackButton from '../components/BackButton'
 import TicketItem from '../components/TicketItem'
 
 function Tickets() {
-  const { tickets } = useSelector((state) => state.tickets)
+  const { tickets, stats } = useSelector((state) => state.tickets)
+  const [filterStatus, setFilterStatus] = useState(null)
 
   const dispatch = useDispatch()
 
-  // NOTE: only need one useEffect here
-
   useEffect(() => {
-    dispatch(getTickets())
-  }, [dispatch])
+    dispatch(getTicketStats())
+    dispatch(getTickets(filterStatus))
+  }, [dispatch, filterStatus])
 
-  // NOTE: no need for loading state, we can check for absence of tickets
-  // If we don't have tickets we are loading, if we do have tickets we just
-  // need to update the tickets with latest tickets in the background
   if (!tickets) {
     return <Spinner />
+  }
+
+  const handleFilterChange = (status) => {
+    setFilterStatus(status === filterStatus ? null : status)
   }
 
   return (
     <>
       <BackButton />
       <h1>Tickets</h1>
+
+      {stats && (
+        <div className='ticket-stats'>
+          <button
+            className={`filter-btn ${filterStatus === null ? 'active' : ''}`}
+            onClick={() => handleFilterChange(null)}
+          >
+            All ({stats.total})
+          </button>
+          <button
+            className={`filter-btn ${filterStatus === 'opened' ? 'active' : ''}`}
+            onClick={() => handleFilterChange('opened')}
+          >
+            Opened ({stats.opened})
+          </button>
+          <button
+            className={`filter-btn ${filterStatus === 'closed' ? 'active' : ''}`}
+            onClick={() => handleFilterChange('closed')}
+          >
+            Closed ({stats.closed})
+          </button>
+        </div>
+      )}
+
       <div className='tickets'>
         <div className='ticket-headings'>
           <div>Date</div>
@@ -34,9 +59,13 @@ function Tickets() {
           <div>Status</div>
           <div></div>
         </div>
-        {tickets.map((ticket) => (
-          <TicketItem key={ticket._id} ticket={ticket} />
-        ))}
+        {tickets.length === 0 ? (
+          <div className='no-tickets'>No tickets found</div>
+        ) : (
+          tickets.map((ticket) => (
+            <TicketItem key={ticket._id} ticket={ticket} />
+          ))
+        )}
       </div>
     </>
   )
