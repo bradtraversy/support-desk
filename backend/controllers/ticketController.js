@@ -9,9 +9,51 @@ const Ticket = require('../models/ticketModel')
 // @route   GET /api/tickets
 // @access  Private
 const getTickets = asyncHandler(async (req, res) => {
-  const tickets = await Ticket.find({ user: req.user.id })
+  const { status } = req.query
+  let query = { user: req.user.id }
+
+  if (status) {
+    if (status === 'opened') {
+      query.status = { $in: ['new', 'open'] }
+    } else if (status === 'closed') {
+      query.status = 'closed'
+    }
+  }
+
+  const tickets = await Ticket.find(query)
 
   res.status(200).json(tickets)
+})
+
+// @desc    Get user ticket stats
+// @route   GET /api/tickets/stats
+// @access  Private
+const getTicketStats = asyncHandler(async (req, res) => {
+  const stats = await Ticket.aggregate([
+    { $match: { user: req.user._id } },
+    {
+      $group: {
+        _id: '$status',
+        count: { $sum: 1 },
+      },
+    },
+  ])
+
+  const result = {
+    new: 0,
+    open: 0,
+    closed: 0,
+    total: 0,
+  }
+
+  stats.forEach((stat) => {
+    result[stat._id] = stat.count
+    result.total += stat.count
+  })
+
+  result.opened = result.new + result.open
+
+  res.status(200).json(result)
 })
 
 // @desc    Get user ticket
@@ -102,6 +144,7 @@ const updateTicket = asyncHandler(async (req, res) => {
 
 module.exports = {
   getTickets,
+  getTicketStats,
   getTicket,
   createTicket,
   deleteTicket,

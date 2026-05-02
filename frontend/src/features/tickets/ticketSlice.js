@@ -9,6 +9,7 @@ import { extractErrorMessage } from '../../utils'
 const initialState = {
   tickets: null,
   ticket: null,
+  stats: null,
 }
 
 // Create new ticket
@@ -27,10 +28,23 @@ export const createTicket = createAsyncThunk(
 // Get user tickets
 export const getTickets = createAsyncThunk(
   'tickets/getAll',
+  async (status, thunkAPI) => {
+    try {
+      const token = thunkAPI.getState().auth.user.token
+      return await ticketService.getTickets(token, status)
+    } catch (error) {
+      return thunkAPI.rejectWithValue(extractErrorMessage(error))
+    }
+  }
+)
+
+// Get user ticket stats
+export const getTicketStats = createAsyncThunk(
+  'tickets/getStats',
   async (_, thunkAPI) => {
     try {
       const token = thunkAPI.getState().auth.user.token
-      return await ticketService.getTickets(token)
+      return await ticketService.getTicketStats(token)
     } catch (error) {
       return thunkAPI.rejectWithValue(extractErrorMessage(error))
     }
@@ -88,6 +102,9 @@ export const ticketSlice = createSlice({
         state.tickets = state.tickets.map((ticket) =>
           ticket._id === action.payload._id ? action.payload : ticket
         )
+      })
+      .addCase(getTicketStats.fulfilled, (state, action) => {
+        state.stats = action.payload
       })
   },
 })

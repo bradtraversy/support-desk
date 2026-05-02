@@ -2,6 +2,7 @@ const express = require('express')
 const router = express.Router()
 const {
   getTickets,
+  getTicketStats,
   getTicket,
   createTicket,
   deleteTicket,
@@ -10,11 +11,11 @@ const {
 
 const { protect } = require('../middleware/authMiddleware')
 
-// Re-route into note router
+router.route('/').get(protect, getTickets).post(protect, createTicket)
+router.route('/stats').get(protect, getTicketStats)
+
 const noteRouter = require('./noteRoutes')
 router.use('/:ticketId/notes', noteRouter)
-
-router.route('/').get(protect, getTickets).post(protect, createTicket)
 
 router
   .route('/:id')
